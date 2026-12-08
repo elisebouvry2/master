@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master : imagine ton parcours</title>
+  <style>
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+      color: #222;
+    }
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      min-height: 100vh;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      margin: 0 0 12px;
+    }
+
+    /* ============================================================
+       INSTRUCTION
+       ============================================================ */
+    .instruction {
+      margin: 0 0 16px;
+      padding: 12px 15px;
+      background: #f0f4f8;
+      border-left: 5px solid #6c757d;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .instruction strong { color: #d9534f; }
+    .instruction p { margin: 0; }
+
+    /* ============================================================
+       BANDEAU D'AIDE AU MODE DE FONCTIONNEMENT
+       ============================================================ */
+    .howto-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 14px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, #fff8e1, #fffdf5);
+      border: 2px solid #f1c40f;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #5a4a00;
+      font-weight: 500;
+      box-shadow: 0 2px 6px rgba(241,196,15,0.15);
+    }
+    .howto-banner .howto-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .howto-banner .howto-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .howto-banner .howto-steps li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .howto-banner .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f1c40f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .howto-banner strong { color: #b9770e; }
+
+    /* ============================================================
+       PANNEAU RÈGLES
+       ============================================================ */
+    .rules-panel {
+      margin: 0 0 16px;
+      border: 1px solid #cfe0ef;
+      border-radius: 8px;
+      background: #f7fbff;
+      overflow: hidden;
+    }
+    .rules-panel summary {
+      cursor: pointer;
+      padding: 10px 15px;
+      background: #e6f0fa;
+      font-weight: bold;
+      font-size: 14px;
+      color: #1779ba;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+    .rules-panel summary::-webkit-details-marker { display: none; }
+    .rules-panel summary::after {
+      content: "▾";
+      margin-left: auto;
+      transition: transform 0.2s;
+    }
+    .rules-panel[open] summary::after { transform: rotate(180deg); }
+    .rules-panel summary:hover { background: #d9e8f7; }
+    .rules-list {
+      margin: 0;
+      padding: 10px 20px 14px 34px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #333;
+    }
+    .rules-list li { margin-bottom: 6px; }
+    .rules-list li:last-child { margin-bottom: 0; }
+    .rules-list .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-right: 5px;
+      vertical-align: middle;
+      color: #fff;
+    }
+    .rules-list .tag.pfe     { background: #d4ac0d; }
+    .rules-list .tag.memoire { background: #6c5ce7; }
+    .rules-list .tag.mobilite{ background: #e5533d; }
+    .rules-list .tag.long    { background: #1779ba; }
+    .rules-list .tag.cesure  { background: #7f8c8d; }
+
+    /* ============================================================
+       BANDEAU STICKY
+       ============================================================ */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: white;
+      padding: 10px 0;
+      margin: 0 0 12px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #totalGlobal {
+      font-size: 15px;
+      font-weight: bold;
+      color: #007BFF;
+      padding: 6px 12px;
+      background: #eef5ff;
+      border-radius: 20px;
+    }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout { display: block; }
+    .panel-ue,
+    .panel-planning { min-width: 0; }
+
+    .panel-ue {
+      border-left: 5px solid #1779ba;
+      padding-left: 12px;
+    }
+    .panel-ue .ue-instruction {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: #555;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    /* ============================================================
+       BOUTONS UE
+       ============================================================ */
+    button.item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #1779ba;
+      color: white;
+      border: none;
+      font-weight: normal;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 6px;
+      width: 100%;
+      min-height: 40px;
+      font-size: 13px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    button.item span:first-child {
+      flex: 1;
+      white-space: normal;
+      line-height: 1.25;
+    }
+    button.item:hover  { background: #055E97; }
+    button.item:active { transform: translateY(1px); }
+    button.item.dragging { opacity: 0.5; }
+    button.item.selected {
+      background: repeating-linear-gradient(
+        45deg, #9FEAAF, #9FEAAF 10px, #87E09B 10px, #87E09B 20px
+      ) !important;
+      color: #333;
+    }
+    button.item.used { opacity: 0.5; cursor: default; }
+    button.item.disabled {
+      background: repeating-linear-gradient(
+        45deg, #00000030, #00000030 10px, #00000020 10px, #00000020 20px
+      ) !important;
+      color: #5E5E57 !important;
+      cursor: not-allowed;
+    }
+    button.item.tap-selected {
+      outline: 3px solid #ff6a00;
+      outline-offset: 2px;
+    }
+    button.item.flash-btn {
+      animation: flashBtn 0.8s ease;
+    }
+    @keyframes flashBtn {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.05); background: #e5533d; }
+    }
+    .remove-x {
+      padding: 1px 6px;
+      background: #e5533d;
+      color: white;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .remove-x:hover { background: #c0392b; }
+
+    /* ============================================================
+       PANNEAU PLANNING
+       ============================================================ */
+    .panel-planning {
+      border-left: 5px solid #1779ba;
+      padding-left: 12px;
+    }
+    /* === 2 semestres par ligne === */
+    .planning {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    /* === Lien ajouter/supprimer une année === */
+    .extra-year-wrapper {
+      text-align: center;
+      margin-top: 14px;
+    }
+    #toggleExtraYear {
+      color: #1779ba;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+    #toggleExtraYear:hover { background: #e6f0fa; }
+
+    /* ============================================================
+       BLOC SEMESTRE
+       ============================================================ */
+    .block {
+      position: relative;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      transition: border-color 0.15s;
+    }
+    .block.flash-error {
+      animation: flashError 0.8s ease;
+    }
+    @keyframes flashError {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229,83,61,0); }
+      50%      { box-shadow: 0 0 0 4px rgba(229,83,61,0.6); }
+    }
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      cursor: default;
+    }
+    .block-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin: 0;
+    }
+    .block-total {
+      font-size: 12px;
+      color: #007BFF;
+      background: #eef5ff;
+      padding: 2px 8px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .block-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .mob-btn {
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #ccc;
+      color: #333;
+      border: none;
+      border-radius: 4px;
+      min-height: 28px;
+    }
+    .mob-btn.active       { background: #e5533d; color: white; }
+    .mob-btn.pfe.active   { background: #f1c40f; color: #333; }
+
+    /* ============================================================
+       DROPZONE AGRANDIE
+       ============================================================ */
+    .dropzone {
+      min-height: 110px;
+      border: 2px dashed #ccc;
+      border-radius: 6px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 6px;
+      transition: all 0.2s ease;
+      align-content: start;
+    }
+    .dropzone:empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dropzone:empty::after {
+      content: "Déposez une UE ici";
+      font-size: 13px;
+      color: #aaa;
+      font-style: italic;
+    }
+    .dropzone:not(:empty) { min-height: 130px; }
+    .dropzone.has-selection {
+      border-color: #ff6a00;
+      background: #fff8f0;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { border-color: #ff6a00; }
+      50%      { border-color: #ffb380; }
+    }
+
+    /* ============================================================
+       ÉTATS SPÉCIAUX
+       ============================================================ */
+    .block.cesure {
+      background: #f2f2f2;
+      opacity: 0.6;
+    }
+    .block.cesure .item { cursor: not-allowed; }
+    .block.mobility { border: 2px solid #ff6a00; }
+    .block.pfe {
+      border: 2px solid #f1c40f;
+      background: #fff9db;
+    }
+
+    /* ============================================================
+       RESET
+       ============================================================ */
+    .reset-wrapper {
+      margin-top: 16px;
+      text-align: center;
+    }
+    .reset-btn {
+      padding: 10px 18px;
+      background: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      min-height: 40px;
+      font-size: 14px;
+    }
+    .reset-btn:hover { background: #5a6268; }
+
+    /* ============================================================
+       TOAST
+       ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: #e5533d;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      max-width: 90vw;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      z-index: 1000;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      text-align: left;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    #toast.error   { background: #e5533d; }
+    #toast.warning { background: #f39c12; }
+    #toast.info    { background: #3498db; }
+    #toast.success { background: #27ae60; }
+
+    #toast .toast-text {
+      flex: 1;
+      white-space: pre-line;
+    }
+    #toast .toast-close {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #toast .toast-close:hover {
+      background: rgba(255,255,255,0.4);
+    }
+
+    /* ============================================================
+       BADGES DE LIEN
+       ============================================================ */
+    .memory-link,
+    .link-badge {
+      font-size: 10px;
+      color: #6c5ce7;
+      background: #efeaff;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-left: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       DESKTOP ≥ 1024px
+       ============================================================ */
+    @media (min-width: 1024px) {
+      .layout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      .panel-ue {
+        position: sticky;
+        top: 70px;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        padding-right: 8px;
+      }
+      .results { grid-template-columns: 1fr; }
+      .planning { grid-template-columns: repeat(2, 1fr); }
+      .dropzone { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       TABLETTE < 1024px
+       ============================================================ */
+    @media (max-width: 1023px) {
+      .container { padding: 12px; border-radius: 0; }
+      h1 { font-size: 1.3rem; }
+      .panel-ue,
+      .panel-planning {
+        border-left: 4px solid #1779ba;
+        padding-left: 10px;
+        margin-bottom: 16px;
+      }
+      .panel-planning { margin-top: 20px; }
+
+      .block-header { cursor: pointer; }
+      .block-header::after {
+        content: "▾";
+        color: #888;
+        font-size: 12px;
+        margin-left: auto;
+        transition: transform 0.2s;
+      }
+      .block:not([data-collapsed="true"]) .block-header::after {
+        transform: rotate(180deg);
+      }
+      .block[data-collapsed="true"] .block-body { display: none; }
+
+      .results { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+      .dropzone { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+      .planning { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ============================================================
+       MOBILE < 600px
+       ============================================================ */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.15rem; }
+      .instruction { font-size: 13px; padding: 10px 12px; }
+      #totalGlobal { font-size: 13px; padding: 5px 10px; }
+      .results,
+      .dropzone { grid-template-columns: 1fr; }
+      .planning { grid-template-columns: 1fr; }
+      .howto-banner { flex-direction: column; align-items: flex-start; padding: 12px; }
+      .howto-banner .howto-steps { flex-direction: column; gap: 6px; }
+      .reset-wrapper {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        padding: 10px 0;
+        margin-top: 20px;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+      }
+      .reset-btn { width: 100%; }
+
+      #toast {
+        bottom: auto;
+        top: 60px;
+        transform: translateX(-50%) translateY(-120%);
+        font-size: 13px;
+        padding: 10px 14px;
+      }
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Master : imaginez votre parcours</h1>
+
+  <div class="instruction">
+    <p>
+      Cette interface vous aide à construire votre parcours à partir du nouveau synopsis et à tester différentes organisations de semestres.<br>
+      Vous pouvez tester librement, mais attention <strong>il ne s'agit pas d’une inscription pédagogique !</strong>
+    </p>
+  </div>
+
+  <!-- BANDEAU MODE DE FONCTIONNEMENT PLUS VISIBLE -->
+  <div class="howto-banner">
+    <ol class="howto-steps">
+      <li><span class="step-num">1</span> <strong>Cliquez sur une UE</strong> dans la liste de gauche</li>
+      <li><span class="step-num">2</span> <strong>Cliquez sur un semestre</strong> pour l'y placer</li>
+      <li><span class="step-num">3</span> <em>ou</em> <strong>glissez-déposez</strong> l'UE sur un semestre</li>
+    </ol>
+  </div>
+
+  <!-- === PANNEAU DES RÈGLES / CONTRAINTES === -->
+  <details class="rules-panel" close>
+    <summary>Quelques rappels</summary>
+    <ul class="rules-list">
+      <li><span class="tag memoire">Mémoire</span>Le mémoire s'étend sur deux semestres consécutifs. La première partie n'est pas compatible avec la mobilité.</li>
+      <li><span class="tag long">Projet long</span>Un seul projet long par semestre (UEPL ou UEPL-PFE).</li>
+      <li><span class="tag pfe">PFE</span>Le PFE et l'UE Pro doivent être réalisés en fin de cycle. Aucune autre UE ne peut être validée pendant un semestre de PFE. Seuls le stage de 309h et l'expérience internationale peuvent être validés après le semestre de PFE.</li>
+      <li><span class="tag cesure">Césure</span>Il n'est pas possible de suivre un enseignement pendant une césure.</li>
+    </ul>
+  </details>
+
+  <div class="top-bar">
+    <span style="font-size:13px;color:#666;">
+      
+    </span>
+    <span id="totalGlobal">0 ects planifiés</span>
+  </div>
+
+  <div class="layout">
+
+    <div class="panel-ue section yellow">
+      <p class="ue-instruction"><strong>Enseignements à suivre</strong></p>
+      <div class="results" id="resultats"></div>
+    </div>
+
+    <div class="panel-planning section green">
+      <div class="planning" id="planning">
+
+        <!-- Bloc 1 — Automne 2026-27 (pas de PFE) -->
+        <div class="block" data-collapsed="true">
+          <div class="block-header">
+            <h3 class="block-title">Automne 2026-27</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+        <!-- Bloc 2 — Printemps 2026-27 (pas de PFE) -->
+        <div class="block" data-collapsed="true">
+          <div class="block-header">
+            <h3 class="block-title">Printemps 2026-27</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+        <!-- Bloc 3 — Automne 2027-28 (pas de PFE) -->
+        <div class="block" data-collapsed="true">
+          <div class="block-header">
+            <h3 class="block-title">Automne 2027-28</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+        <!-- Bloc 4 — Printemps 2027-28 (PFE) -->
+        <div class="block" data-collapsed="true">
+          <div class="block-header">
+            <h3 class="block-title">Printemps 2027-28</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn pfe" onclick="togglePFE(this)">PFE</button>
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+        <!-- Bloc 5 — Automne 2028-29 (PFE) — masqué par défaut -->
+        <div class="block" data-collapsed="true" data-extra="true" style="display:none">
+          <div class="block-header">
+            <h3 class="block-title">Automne 2028-29</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn pfe" onclick="togglePFE(this)">PFE</button>
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+        <!-- Bloc 6 — Printemps 2028-29 (PFE) — masqué par défaut -->
+        <div class="block" data-collapsed="true" data-extra="true" style="display:none">
+          <div class="block-header">
+            <h3 class="block-title">Printemps 2028-29</h3>
+            <span class="block-total">0 ects</span>
+          </div>
+          <div class="block-body">
+            <div class="block-toolbar">
+              <button class="mob-btn pfe" onclick="togglePFE(this)">PFE</button>
+              <button class="mob-btn" onclick="toggleCesure(this)">Césure</button>
+              <button class="mob-btn" onclick="toggleMobility(this)">Mobilité</button>
+            </div>
+            <div class="dropzone" ondragover="allowDrop(event)" ondrop="drop(event)"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- === Lien Ajouter / Supprimer une année universitaire === -->
+      <div class="extra-year-wrapper">
+        <a href="#" id="toggleExtraYear">Ajouter une année universitaire</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="reset-wrapper">
+    <button onclick="resetAll()" class="reset-btn">Réinitialiser la page</button>
+  </div>
+</div>
+
+<div id="toast" role="alert" aria-live="assertive" aria-atomic="true">
+  <span class="toast-text"></span>
+  <button class="toast-close" aria-label="Fermer l'alerte" type="button">✕</button>
+</div>
+
+<script>
+/* ============================================================
+   DONNÉES
+   ============================================================ */
+const labelsExplicites = {
+  "UEPL": "Projet long",
+  "UEPL-PFE": "Projet long - PFE",
+  "UEM1": "Mémoire – partie 1",
+  "UEM2": "Mémoire – partie 2",
+  "UET Intensif": "UET Intensive",
+  "UET Semestre": "UET Semestre",
+  "UEL": "Semestre de langue",
+  "UE Pro": "UE Pro",
+  "Stage 309h": "Stage 309h",
+  "Expérience internationale": "Expérience internationale",
+  "UEPC": "Projet court",
+  "PUX": "Culture pro",
+  "PPX": "Projections pro",
+  "Stage": "Stage"
+};
+
+function getLabel(nom, ects){
+  const label = labelsExplicites[nom] || nom;
+  return ects === 0 ? label : `${label} (${ects} ects)`;
+}
+
+let dragged = null;
+let selectedBtn = null;
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+let lastToast = { msg: "", time: 0 };
+
+function showToast(msg, type = "error"){
+  const t = document.getElementById("toast");
+  if (!t) return;
+
+  const now = Date.now();
+  if (msg === lastToast.msg && now - lastToast.time < 2500) return;
+  lastToast = { msg, time: now };
+
+  const textEl = t.querySelector(".toast-text");
+  if (textEl) textEl.innerText = msg;
+
+  t.className = "";
+  t.classList.add("show", type);
+
+  const duration = Math.max(3000, Math.min(6000, msg.length * 60));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), duration);
+}
+
+function hideToast(){
+  const t = document.getElementById("toast");
+  if (t) t.classList.remove("show");
+  clearTimeout(toastTimer);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const closeBtn = document.querySelector("#toast .toast-close");
+  if (closeBtn){
+    closeBtn.addEventListener("click", hideToast);
+  }
+});
+
+/* ============================================================
+   EFFETS VISUELS CIBLÉS
+   ============================================================ */
+function flashBlock(block, type = "error"){
+  if (!block) return;
+  const cls = "flash-" + type;
+  block.classList.add(cls);
+  setTimeout(() => block.classList.remove(cls), 800);
+}
+
+function flashButton(btn){
+  if (!btn) return;
+  btn.classList.add("flash-btn");
+  setTimeout(() => btn.classList.remove("flash-btn"), 800);
+}
+
+function scrollToBlock(block){
+  if (!block) return;
+  const rect = block.getBoundingClientRect();
+  if (rect.top < 0 || rect.bottom > window.innerHeight){
+    block.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function blockLabel(block){
+  const t = block.querySelector(".block-title");
+  return t ? t.innerText : "ce semestre";
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function getAllBlocks(){ return Array.from(document.querySelectorAll(".block")); }
+function getNextBlock(block){
+  const blocks = getAllBlocks();
+  const i = blocks.indexOf(block);
+  return i >= 0 && i < blocks.length - 1 ? blocks[i + 1] : null;
+}
+function findUEMClone(nom){
+  return document.querySelector(`.dropzone .item[data-nom="${nom}"]`);
+}
+function isAfterPFE(block){
+  const blocks = getAllBlocks();
+  const idx = blocks.indexOf(block);
+  if (idx < 0) return false;
+  for (let i = 0; i < idx; i++){
+    if (blocks[i].classList.contains("pfe")) return true;
+  }
+  return false;
+}
+
+const PFE_ALLOWED_AFTER = ["Stage 309h", "Expérience internationale"];
+
+/* ============================================================
+   BADGES DE LIEN
+   ============================================================ */
+function addLinkBadge(clone){
+  const nom = clone.dataset.nom;
+  let label = null;
+  if (nom === "UEM2") label = "🔗 avec Mémoire 1";
+  else if (nom === "UE Pro") label = "🔗 avec le PFE";
+  else return;
+  if (clone.querySelector(".link-badge") || clone.querySelector(".memory-link")) return;
+  const badge = document.createElement("span");
+  badge.className = "link-badge";
+  badge.innerText = label;
+  const x = clone.querySelector(".remove-x");
+  if (x) clone.insertBefore(badge, x);
+  else clone.appendChild(badge);
+}
+
+/* ============================================================
+   ACCORDÉONS
+   ============================================================ */
+function initAccordions(){
+  document.querySelectorAll(".block").forEach(block => {
+    const header = block.querySelector(".block-header");
+    if (!header) return;
+    header.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      if (window.innerWidth >= 1024) return;
+      const collapsed = block.getAttribute("data-collapsed") === "true";
+      document.querySelectorAll(".block").forEach(b => {
+        if (b !== block) b.setAttribute("data-collapsed", "true");
+      });
+      block.setAttribute("data-collapsed", collapsed ? "false" : "true");
+    });
+  });
+}
+
+/* ============================================================
+   DRAG & DROP
+   ============================================================ */
+function allowDrop(ev){ ev.preventDefault(); }
+
+function drag(ev){
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  dragged = btn;
+  ev.dataTransfer.setData("text/plain", "dragging");
+  btn.classList.add("dragging");
+}
+
+function drop(ev){
+  ev.preventDefault();
+  const zone = ev.currentTarget;
+  if (!dragged) return;
+
+  const source = dragged;
+  placeUE(source, zone);
+
+  source.classList.remove("dragging");
+  if (!source.classList.contains("used")){
+    source.style.opacity = "1";
+  }
+
+  dragged = null;
+  clearTapSelection();
+}
+
+document.addEventListener("dragend", () => {
+  document.querySelectorAll("button.item.dragging").forEach(b => b.classList.remove("dragging"));
+});
+
+/* ============================================================
+   TAP-TO-PLACE
+   ============================================================ */
+function clearTapSelection(){
+  if (selectedBtn){
+    selectedBtn.classList.remove("tap-selected");
+    selectedBtn = null;
+  }
+  document.querySelectorAll(".dropzone.has-selection").forEach(z =>
+    z.classList.remove("has-selection")
+  );
+}
+
+function setTapSelection(btn){
+  clearTapSelection();
+  selectedBtn = btn;
+  btn.classList.add("tap-selected");
+  document.querySelectorAll(".dropzone").forEach(z => {
+    const block = z.closest(".block");
+    if (block && block.classList.contains("cesure")) return;
+    if (block && block.style.display === "none") return;
+    z.classList.add("has-selection");
+  });
+}
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("#resultats button.item");
+  if (btn && !btn.classList.contains("used") && !btn.classList.contains("disabled") && btn.draggable){
+    e.preventDefault();
+    if (selectedBtn === btn) clearTapSelection();
+    else setTapSelection(btn);
+    return;
+  }
+  const zone = e.target.closest(".dropzone");
+  if (zone && !e.target.closest("button.item") && selectedBtn){
+    placeUE(selectedBtn, zone);
+    clearTapSelection();
+  }
+});
+
+/* ============================================================
+   PLACEMENT D'UNE UE
+   ============================================================ */
+function placeUE(sourceBtn, zone){
+  const block = zone.closest(".block");
+  const nom = sourceBtn.dataset.nom;
+
+  // Césure : interdit
+  if (block.classList.contains("cesure")) return;
+
+  // === UE Pro jamais plaçable seule ===
+  if (nom === "UE Pro"){
+    showToast(
+      `UE Pro indissociable du PFE.\nL'UE Pro est automatiquement liée au Projet long - PFE : activez le mode PFE dans un semestre pour l'ajouter.`,
+      "error"
+    );
+    flashButton(sourceBtn);
+    return;
+  }
+
+  // === ÉVOLUTION : UEM2 jamais plaçable seule ===
+  if (nom === "UEM2"){
+    showToast(
+      `Mémoire indissociable.\nLa partie 2 est automatiquement liée à la partie 1 : placez la partie 1, la partie 2 suivra automatiquement sur le semestre suivant.`,
+      "error"
+    );
+    flashButton(sourceBtn);
+    return;
+  }
+
+  // UEPL-PFE interdit dans les 3 premiers semestres
+  if (nom === "UEPL-PFE"){
+    const blocks = getAllBlocks();
+    const idx = blocks.indexOf(block);
+    if (idx < 3){
+      showToast(
+        "PFE en fin de parcours.\nLe PFE ne peut être réalisé que lors des trois derniers semestres (à partir de Printemps 2027-28).",
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      scrollToBlock(block);
+      return;
+    }
+  }
+
+  // Restriction interne au bloc PFE
+  if (block.classList.contains("pfe")){
+    const allowedInPFE = ["UEPL-PFE", "UE Pro"];
+    if (!allowedInPFE.includes(nom)){
+      showToast(
+        `Semestre de PFE.\nSeuls le Projet long - PFE et l'UE Pro peuvent être suivis pendant un semestre de PFE.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  }
+
+  // Contrainte PFE : rien après sauf Stage / Intl
+  if (isAfterPFE(block) && !PFE_ALLOWED_AFTER.includes(nom)){
+    showToast(
+      `Fin de parcours après le PFE.\nSeuls le Stage 309h et l'Expérience internationale peuvent être placés après un semestre de PFE.`,
+      "error"
+    );
+    flashBlock(block);
+    flashButton(sourceBtn);
+    scrollToBlock(block);
+    return;
+  }
+
+  // Pas 2 projets longs
+  if (nom === "UEPL" || nom === "UEPL-PFE"){
+    const existing = zone.querySelector('.item[data-nom="UEPL"], .item[data-nom="UEPL-PFE"]');
+    if (existing){
+      const existingLabel = existing.querySelector("span:first-child").innerText;
+      showToast(
+        `Un seul projet long par semestre.\n${blockLabel(block)} contient déjà « ${existingLabel} ». Retirez-le pour en placer un autre.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  }
+
+  // Pas 2 UET Intensives
+  if (nom === "UET Intensif"){
+    if (zone.querySelector('.item[data-nom="UET Intensif"]')){
+      showToast(
+        `Une seule UET Intensive par semestre.\n${blockLabel(block)} en contient déjà une. Retirez-la pour en placer une autre.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  }
+
+  // Pas 2 UEL
+  if (nom === "UEL"){
+    if (zone.querySelector('.item[data-nom="UEL"]')){
+      showToast(
+        `Un seul semestre de langue par semestre.\n${blockLabel(block)} en contient déjà un. Retirez-le pour en placer un autre.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  }
+
+  // Mémoire 1 interdit en mobilité
+  if (nom === "UEM1" && block.classList.contains("mobility")){
+    showToast(
+      `Mémoire incompatible avec la mobilité.\n${blockLabel(block)} est un semestre de mobilité : le mémoire se déroule en présentiel à Nantes. Désactivez « Mobilité » pour y placer le mémoire.`,
+      "error"
+    );
+    flashBlock(block);
+    flashButton(sourceBtn);
+    return;
+  }
+
+  // UEM1 interdit si semestre suivant en PFE
+  if (nom === "UEM1"){
+    const nextBlock = getNextBlock(block);
+    if (nextBlock && nextBlock.classList.contains("pfe")){
+      showToast(
+        `Mémoire incompatible avec le PFE.\nLe semestre suivant (${blockLabel(nextBlock)}) est un semestre de PFE : le mémoire ne peut pas s'y terminer. Choisissez un autre semestre pour la partie 1.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  }
+
+  // UEM1 ne peut pas aller sur le dernier semestre
+  if (nom === "UEM1" && !getNextBlock(block)){
+    showToast(
+      `Mémoire sur deux semestres consécutifs.\nLa partie 1 ne peut pas être placée sur le dernier semestre : la partie 2 doit être suivie sur le semestre suivant, qui n'existe pas ici.`,
+      "error"
+    );
+    flashBlock(block);
+    flashButton(sourceBtn);
+    return;
+  }
+
+  // Doublon : sauf UET Semestre (max 4)
+  if (nom === "UET Semestre"){
+    const count = zone.querySelectorAll('.item[data-nom="UET Semestre"]').length;
+    if (count >= 4){
+      showToast(
+        `Maximum 4 UET Semestre par semestre.\n${blockLabel(block)} en contient déjà 4 : retirez-en une pour en ajouter une autre.`,
+        "error"
+      );
+      flashBlock(block);
+      flashButton(sourceBtn);
+      return;
+    }
+  } else {
+    if (zone.querySelector(`.item[data-nom="${nom}"]`)) return;
+  }
+
+  // Placement
+  const clone = sourceBtn.cloneNode(true);
+  clone.style.opacity = "1";
+  clone.draggable = false;
+  clone.classList.remove("tap-selected", "dragging");
+  clone._originalBtn = sourceBtn;
+  addRemoveX(clone);
+  clone.ondblclick = () => removeClone(clone);
+  zone.appendChild(clone);
+
+  sourceBtn.classList.add("used");
+  sourceBtn.style.opacity = "0.5";
+
+  if (nom === "UEPL-PFE"){
+    const btnPFE = block.querySelector(".mob-btn.pfe");
+    if (btnPFE && !block.classList.contains("pfe")) togglePFE(btnPFE);
+  }
+
+  if (nom === "UEM1"){
+    const uem2Original = document.querySelector('#resultats .item[data-nom="UEM2"]:not(.used)');
+    const nextBlock = getNextBlock(block);
+    if (uem2Original && nextBlock){
+      const uem2Zone = nextBlock.querySelector(".dropzone");
+      if (uem2Zone && !uem2Zone.querySelector('.item[data-nom="UEM2"]')){
+        const newClone = uem2Original.cloneNode(true);
+        newClone.style.opacity = "1";
+        newClone.draggable = false;
+        newClone._originalBtn = uem2Original;
+        addRemoveX(newClone);
+        addLinkBadge(newClone);
+        newClone.ondblclick = () => removeClone(newClone);
+        uem2Zone.appendChild(newClone);
+        uem2Original.classList.add("used");
+        uem2Original.style.opacity = "0.5";
+      }
+    }
+  }
+
+  updateTotals();
+}
+
+/* ============================================================
+   RETRAIT
+   ============================================================ */
+function removeClone(clone){
+  const original = clone._originalBtn;
+  const nom = clone.dataset.nom;
+  const wasInDropzone = !!clone.closest(".dropzone");
+
+  clone.remove();
+
+  if (wasInDropzone && nom === "UEM2"){
+    const uem1Clone = findUEMClone("UEM1");
+    if (uem1Clone){
+      const uem1Original = uem1Clone._originalBtn;
+      uem1Clone.remove();
+      if (uem1Original){
+        uem1Original.classList.remove("used", "disabled");
+        uem1Original.style.opacity = "1";
+        uem1Original.draggable = true;
+        resetButtonText(uem1Original);
+      }
+    }
+  }
+
+  if (wasInDropzone && nom === "UEM1"){
+    const uem2Clone = findUEMClone("UEM2");
+    if (uem2Clone){
+      const uem2Original = uem2Clone._originalBtn;
+      uem2Clone.remove();
+      if (uem2Original){
+        uem2Original.classList.remove("used", "disabled");
+        uem2Original.style.opacity = "1";
+        uem2Original.draggable = true;
+        resetButtonText(uem2Original);
+      }
+    }
+  }
+
+  if (original){
+    original.classList.remove("used", "disabled");
+    original.style.opacity = "1";
+    original.draggable = true;
+    setStatus(original, "");
+    resetButtonText(original);
+  }
+
+  updateTotals();
+}
+
+function addRemoveX(clone){
+  if (clone.querySelector(".remove-x")) return;
+  const x = document.createElement("span");
+  x.className = "remove-x";
+  x.innerText = "✕";
+  x.onclick = (e) => { e.stopPropagation(); removeClone(clone); };
+  clone.appendChild(x);
+}
+
+/* ============================================================
+   TOGGLES EXCLUSIFS
+   ============================================================ */
+function deactivateMode(block, mode){
+  const zone = block.querySelector(".dropzone");
+
+  if (mode === "pfe"){
+    block.classList.remove("pfe");
+    const btn = block.querySelector(".mob-btn.pfe");
+    if (btn) btn.classList.remove("active");
+    ["UEPL-PFE", "UE Pro"].forEach(nom => {
+      zone.querySelectorAll(`.item[data-nom="${nom}"]`).forEach(clone => {
+        const original = clone._originalBtn;
+        clone.remove();
+        if (original){
+          original.classList.remove("used", "disabled");
+          original.style.opacity = "1";
+          original.draggable = true;
+          resetButtonText(original);
+        }
+      });
+    });
+  }
+
+  if (mode === "cesure"){
+    block.classList.remove("cesure");
+    const btn = block.querySelector(".mob-btn[onclick*='toggleCesure']");
+    if (btn) btn.classList.remove("active");
+    zone.querySelectorAll("button.item").forEach(clone => {
+      if (clone._originalBtn){
+        clone._originalBtn.classList.remove("used");
+        clone._originalBtn.style.opacity = "1";
+      }
+    });
+    zone.innerHTML = "";
+  }
+
+  if (mode === "mobility"){
+    block.classList.remove("mobility");
+    const btn = block.querySelector(".mob-btn[onclick*='toggleMobility']");
+    if (btn) btn.classList.remove("active");
+    const nomUE = "Expérience internationale";
+    zone.querySelectorAll(`.item[data-nom="${nomUE}"]`).forEach(clone => {
+      if (clone._originalBtn){
+        clone._originalBtn.classList.remove("used");
+        clone._originalBtn.style.opacity = "1";
+      }
+      clone.remove();
+    });
+  }
+}
+
+function togglePFE(btn){
+  const block = btn.closest(".block");
+  const isActive = !block.classList.contains("pfe");
+
+  if (isActive){
+    if (block.classList.contains("cesure")) deactivateMode(block, "cesure");
+    if (block.classList.contains("mobility")) deactivateMode(block, "mobility");
+
+    const zone = block.querySelector(".dropzone");
+
+    // Mémoire interdit en PFE : retirer UEM1 et UEM2 si présents
+    const uem2InZone = zone.querySelector('.item[data-nom="UEM2"]');
+    if (uem2InZone){
+      const uem1Clone = findUEMClone("UEM1");
+      if (uem1Clone){
+        const uem1Original = uem1Clone._originalBtn;
+        uem1Clone.remove();
+        if (uem1Original){
+          uem1Original.classList.remove("used", "disabled");
+          uem1Original.style.opacity = "1";
+          uem1Original.draggable = true;
+          resetButtonText(uem1Original);
+        }
+      }
+      const uem2Original = uem2InZone._originalBtn;
+      uem2InZone.remove();
+      if (uem2Original){
+        uem2Original.classList.remove("used", "disabled");
+        uem2Original.style.opacity = "1";
+        uem2Original.draggable = true;
+        resetButtonText(uem2Original);
+      }
+      showToast(
+        `Mémoire retiré.\nLe mémoire ne peut pas se dérouler pendant un semestre de PFE. Les parties 1 et 2 ont été retirées automatiquement.`,
+        "warning"
+      );
+      flashBlock(block);
+    }
+
+    // Retirer les UEL si présentes (incompatibles avec le PFE)
+    const uelClones = zone.querySelectorAll('.item[data-nom="UEL"]');
+    if (uelClones.length > 0){
+      uelClones.forEach(clone => {
+        const original = clone._originalBtn;
+        clone.remove();
+        if (original){
+          original.classList.remove("used", "disabled");
+          original.style.opacity = "1";
+          original.draggable = true;
+          resetButtonText(original);
+        }
+      });
+      showToast(
+        `UE de langue retirée.\nUne UE de langue ne peut pas être suivie pendant un semestre de PFE. Elle a été retirée automatiquement.`,
+        "warning"
+      );
+      flashBlock(block);
+    }
+
+    block.classList.add("pfe");
+    btn.classList.add("active");
+    ["UEPL-PFE", "UE Pro"].forEach(nom => moveUEIfExists(nom, zone));
+  } else {
+    deactivateMode(block, "pfe");
+    updateRules();
+  }
+  updateTotals();
+}
+
+function toggleCesure(btn){
+  const block = btn.closest(".block");
+  const isActive = !block.classList.contains("cesure");
+
+  if (isActive){
+    if (block.classList.contains("pfe")) deactivateMode(block, "pfe");
+    if (block.classList.contains("mobility")) deactivateMode(block, "mobility");
+
+    block.classList.add("cesure");
+    btn.classList.add("active");
+
+    const zone = block.querySelector(".dropzone");
+    zone.querySelectorAll("button.item").forEach(clone => {
+      if (clone._originalBtn){
+        clone._originalBtn.classList.remove("used");
+        clone._originalBtn.style.opacity = "1";
+      }
+    });
+    zone.innerHTML = "";
+  } else {
+    deactivateMode(block, "cesure");
+  }
+  updateTotals();
+}
+
+function toggleMobility(btn){
+  const block = btn.closest(".block");
+  const isActive = !block.classList.contains("mobility");
+
+  if (isActive){
+    if (block.classList.contains("pfe")) deactivateMode(block, "pfe");
+    if (block.classList.contains("cesure")) deactivateMode(block, "cesure");
+
+    block.classList.add("mobility");
+    btn.classList.add("active");
+
+    const zone = block.querySelector(".dropzone");
+
+    // Mémoire 1 interdit en mobilité : retirer UEM1 + UEM2 si présents
+    const uem1InZone = zone.querySelector('.item[data-nom="UEM1"]');
+    if (uem1InZone){
+      const uem1Original = uem1InZone._originalBtn;
+      uem1InZone.remove();
+      if (uem1Original){
+        uem1Original.classList.remove("used", "disabled");
+        uem1Original.style.opacity = "1";
+        uem1Original.draggable = true;
+        resetButtonText(uem1Original);
+      }
+
+      const uem2Clone = findUEMClone("UEM2");
+      if (uem2Clone){
+        const uem2Original = uem2Clone._originalBtn;
+        uem2Clone.remove();
+        if (uem2Original){
+          uem2Original.classList.remove("used", "disabled");
+          uem2Original.style.opacity = "1";
+          uem2Original.draggable = true;
+          resetButtonText(uem2Original);
+        }
+      }
+
+      showToast(
+        `Mémoire retiré.\nLe mémoire ne peut pas se dérouler pendant un semestre de mobilité. Les parties 1 et 2 ont été retirées automatiquement.`,
+        "warning"
+      );
+      flashBlock(block);
+    }
+
+    // Ajouter Expérience internationale
+    const nomUE = "Expérience internationale";
+    const sourceBtn = document.querySelector(`#resultats .item[data-nom="${nomUE}"]`);
+
+    if (sourceBtn && !zone.querySelector(`.item[data-nom="${nomUE}"]`)){
+      const clone = sourceBtn.cloneNode(true);
+      clone.style.opacity = "1";
+      clone.draggable = false;
+      clone._originalBtn = sourceBtn;
+      addRemoveX(clone);
+      clone.ondblclick = () => removeClone(clone);
+      zone.appendChild(clone);
+      sourceBtn.classList.add("used");
+      sourceBtn.style.opacity = "0.5";
+    }
+  } else {
+    deactivateMode(block, "mobility");
+  }
+  updateTotals();
+}
+
+function moveUEIfExists(nomUE, zone){
+  const sourceBtn = document.querySelector(
+    `#resultats .item[data-nom="${nomUE}"]:not(.used):not(.selected)`
+  );
+  if (!sourceBtn) return;
+  if (zone.querySelector(`.item[data-nom="${nomUE}"]`)) return;
+
+  const clone = sourceBtn.cloneNode(true);
+  clone.style.opacity = "1";
+  clone.draggable = false;
+  clone._originalBtn = sourceBtn;
+  addRemoveX(clone);
+  addLinkBadge(clone);
+  clone.ondblclick = () => removeClone(clone);
+
+  sourceBtn.classList.add("used");
+  sourceBtn.style.opacity = "0.5";
+  zone.appendChild(clone);
+}
+
+/* ============================================================
+   AFFICHAGE DES UE
+   ============================================================ */
+function afficher(res, intensif, semestre, ueProValidee, intlValidee){
+  const div = document.getElementById("resultats");
+  div.innerHTML = "";
+
+  const usedUETTotal = 4 - semestre;
+
+  const data = [
+    {name:"UEPL", remaining:Math.max(0,res.UEPL), total:3, ects:17},
+    {name:"UEPL-PFE", remaining:Math.max(0,res["UEPL-PFE"]), total:1, ects:25},
+    {name:"UET Intensif", remaining:intensif, total:2, ects:2},
+    {name:"UET Semestre", remaining:semestre, total:4, ects:3},
+    {name:"UEM1", remaining:Math.max(0,res.UEM1), total:1, ects:6},
+    {name:"UEM2", remaining:Math.max(0,res.UEM2), total:1, ects:8},
+    {name:"UEL", remaining:Math.max(0,res.UEL), total:3, ects:1},
+    {name:"UE Pro", remaining: ueProValidee ? 0 : 1, total:1, ects:3},
+    {name:"Stage 309h", remaining:1, total:1, ects:8},
+    {name:"Expérience internationale", remaining:intlValidee ? 0 : 1, total:1, ects:0}
+  ];
+
+  data.forEach(ue => {
+    const used = ue.total - ue.remaining;
+
+    for (let i = 0; i < ue.total; i++){
+      const btn = document.createElement("button");
+      btn.className = "item";
+      btn.innerHTML = "";
+
+      const text = document.createElement("span");
+      text.innerText = getLabel(ue.name, ue.ects);
+
+      const status = document.createElement("span");
+      status.style.fontSize = "11px";
+      status.style.opacity = "0.85";
+      status.innerText = (i < used) ? "✔ validé" : "";
+
+      btn.appendChild(text);
+      btn.appendChild(status);
+
+      btn.dataset.ects = ue.ects;
+      btn.dataset.nom = ue.name;
+
+      const isUETSemestre = ue.name === "UET Semestre";
+
+      if (i < used){
+        btn.classList.add("selected");
+        btn.style.cursor = "not-allowed";
+        setStatus(btn, "validé");
+      } else {
+        if (isUETSemestre && usedUETTotal >= 4){
+          btn.style.background = "#e0e0e0";
+          btn.style.color = "#999";
+        } else if (ue.name === "UEM2"){
+          /* === ÉVOLUTION : UEM2 non sélectionnable seule === */
+          btn.draggable = false;
+          btn.style.cursor = "not-allowed";
+          btn.title = "Automatiquement liée à la Mémoire – partie 1";
+          btn.classList.add("disabled");
+        } else if (ue.name === "UE Pro"){
+          /* === UE Pro non sélectionnable seule === */
+          btn.draggable = false;
+          btn.style.cursor = "not-allowed";
+          btn.title = "Automatiquement liée au Projet long - PFE";
+          btn.classList.add("disabled");
+        } else {
+          btn.draggable = true;
+          btn.ondragstart = drag;
+        }
+      }
+
+      btn.ondblclick = () => {
+        if (btn.closest(".dropzone")) removeClone(btn);
+      };
+
+      div.appendChild(btn);
+    }
+  });
+
+  updateTotals();
+}
+
+/* ============================================================
+   TOTAUX
+   ============================================================ */
+function updateTotals(){
+  let totalPlanifie = 0;
+
+  document.querySelectorAll(".block").forEach(block => {
+    const zone = block.querySelector(".dropzone");
+    const totalEl = block.querySelector(".block-total");
+    if (!zone || !totalEl) return;
+
+    let sum = 0;
+    zone.querySelectorAll("button.item").forEach(btn => {
+      sum += parseFloat(btn.dataset.ects || 0);
+    });
+    totalEl.innerText = sum + " ects";
+    totalPlanifie += sum;
+  });
+
+  document.getElementById("totalGlobal").innerText = totalPlanifie + " ects planifiés";
+  updateRules();
+}
+
+/* ============================================================
+   RÈGLES AUTO
+   ============================================================ */
+function updateRules(){
+  document.querySelectorAll("#resultats .item").forEach(btn => {
+    btn.classList.remove("disabled");
+    btn.draggable = !btn.classList.contains("used");
+    const status = btn.querySelector("span:last-child");
+    if (status && !btn.classList.contains("selected")) status.innerText = "";
+    delete btn.dataset.status;
+
+    // === UE Pro reste désactivée ===
+    if (btn.dataset.nom === "UE Pro" && !btn.classList.contains("used")){
+      btn.draggable = false;
+      btn.classList.add("disabled");
+      btn.title = "Automatiquement liée au Projet long - PFE";
+    }
+
+    // === ÉVOLUTION : UEM2 reste désactivée ===
+    if (btn.dataset.nom === "UEM2" && !btn.classList.contains("used") && !btn.classList.contains("selected")){
+      btn.draggable = false;
+      btn.classList.add("disabled");
+      btn.title = "Automatiquement liée à la Mémoire – partie 1";
+    }
+  });
+
+  document.querySelectorAll(".dropzone").forEach(zone => {
+    if (!zone.querySelector('.item[data-nom="UEPL-PFE"]')) return;
+    if (zone.querySelector('.item[data-nom="UE Pro"]')) return;
+
+    const ueProBtn = document.querySelector(
+      '#resultats .item[data-nom="UE Pro"]:not(.used)'
+    );
+    if (!ueProBtn) return;
+
+    const clone = ueProBtn.cloneNode(true);
+    clone.style.opacity = "1";
+    clone.draggable = false;
+    clone._originalBtn = ueProBtn;
+    addRemoveX(clone);
+    addLinkBadge(clone);
+    clone.ondblclick = () => removeClone(clone);
+
+    ueProBtn.classList.add("used");
+    ueProBtn.style.opacity = "0.5";
+    zone.appendChild(clone);
+  });
+}
+
+function setStatus(btn, value){
+  const status = btn.querySelector("span:last-child");
+  if (status) status.innerText = value || "";
+  if (!value){ btn.classList.remove("disabled"); delete btn.dataset.status; }
+  else btn.dataset.status = value;
+}
+
+function resetButtonText(btn){
+  btn.classList.remove("disabled");
+  btn.draggable = true;
+  delete btn.dataset.status;
+
+  btn.innerHTML = "";
+  const text = document.createElement("span");
+  text.innerText = getLabel(btn.dataset.nom, parseFloat(btn.dataset.ects || 0));
+  const status = document.createElement("span");
+  status.style.fontSize = "11px";
+  status.style.opacity = "0.85";
+  btn.appendChild(text);
+  btn.appendChild(status);
+
+  // Ré-applique le blocage de l'UE Pro
+  if (btn.dataset.nom === "UE Pro"){
+    btn.draggable = false;
+    btn.classList.add("disabled");
+    btn.title = "Automatiquement liée au Projet long - PFE";
+  }
+
+  // === ÉVOLUTION : Ré-applique le blocage de UEM2 ===
+  if (btn.dataset.nom === "UEM2" && !btn.classList.contains("selected")){
+    btn.draggable = false;
+    btn.classList.add("disabled");
+    btn.title = "Automatiquement liée à la Mémoire – partie 1";
+  }
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetAll(){
+  clearTapSelection();
+  hideToast();
+
+  document.querySelectorAll("#resultats .item").forEach(btn => {
+    btn.classList.remove("disabled", "used", "selected", "tap-selected", "dragging");
+    btn.draggable = true;
+    btn.style.opacity = "1";
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.style.cursor = "";
+    resetButtonText(btn);
+  });
+
+  document.querySelectorAll(".dropzone").forEach(zone => {
+    zone.innerHTML = "";
+    zone.classList.remove("has-selection");
+  });
+
+  document.querySelectorAll(".block").forEach(block => {
+    block.classList.remove("cesure", "mobility", "pfe", "flash-error");
+    block.setAttribute("data-collapsed", "true");
+  });
+  document.querySelectorAll(".mob-btn").forEach(btn => btn.classList.remove("active"));
+
+  document.querySelectorAll(".block-total").forEach(el => el.innerText = "0 ects");
+  document.getElementById("totalGlobal").innerText = "0 ects planifiés";
+
+  updateTotals();
+}
+
+/* ============================================================
+   AJOUT / SUPPRESSION D'UNE ANNÉE UNIVERSITAIRE
+   ============================================================ */
+function initExtraYearToggle(){
+  const link = document.getElementById("toggleExtraYear");
+  if (!link) return;
+
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+
+    const extras = document.querySelectorAll('.block[data-extra="true"]');
+    const isHidden = extras.length > 0 && extras[0].style.display === "none";
+
+    if (isHidden){
+      // Afficher les 2 semestres supplémentaires
+      extras.forEach(b => {
+        b.style.display = "";
+        // Sur mobile, on garde l'état replié
+        if (window.innerWidth < 1024){
+          b.setAttribute("data-collapsed", "true");
+        }
+      });
+      link.innerText = "Supprimer une année universitaire";
+    } else {
+      // Masquer et vider les semestres supplémentaires
+      extras.forEach(b => {
+        const zone = b.querySelector(".dropzone");
+        if (zone){
+          zone.querySelectorAll("button.item").forEach(clone => {
+            const original = clone._originalBtn;
+            clone.remove();
+            if (original){
+              original.classList.remove("used", "disabled");
+              original.style.opacity = "1";
+              original.draggable = true;
+              resetButtonText(original);
+            }
+          });
+        }
+        // Réinitialiser les modes (PFE / césure / mobilité)
+        if (b.classList.contains("pfe")) deactivateMode(b, "pfe");
+        if (b.classList.contains("cesure")) deactivateMode(b, "cesure");
+        if (b.classList.contains("mobility")) deactivateMode(b, "mobility");
+        b.style.display = "none";
+      });
+      link.innerText = "Ajouter une année universitaire";
+      updateTotals();
+    }
+  });
+}
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
+initAccordions();
+initExtraYearToggle();
+
+afficher({
+  UEPL: 3,
+  "UEPL-PFE": 1,
+  UEM1: 1,
+  UEM2: 1,
+  UEL: 3,
+  Stage: 1
+}, 2, 4, false, false);
+
+function syncAccordionState(){
+  if (window.innerWidth >= 1024){
+    document.querySelectorAll(".block").forEach(b => b.removeAttribute("data-collapsed"));
+  } else {
+    document.querySelectorAll(".block").forEach(b => {
+      if (!b.hasAttribute("data-collapsed")) b.setAttribute("data-collapsed", "true");
+    });
+  }
+}
+syncAccordionState();
+window.addEventListener("resize", syncAccordionState);
+</script>
+</body>
+</html>
