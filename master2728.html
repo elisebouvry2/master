@@ -759,7 +759,7 @@ const labelsExplicites = {
   "UEM2": "Mémoire – partie 2",
   "UET Intensif": "UET Intensive",
   "UET Semestre": "UET Semestre",
-  "UEL": "Semestre de langue",
+  "UEL": "UE de langue",
   "UE Pro": "UE Pro",
   "Stage 309h": "Stage 309h",
   "Expérience internationale": "Expérience internationale",
@@ -1083,7 +1083,7 @@ function placeUE(sourceBtn, zone){
   if (nom === "UEL"){
     if (zone.querySelector('.item[data-nom="UEL"]')){
       showToast(
-        `Un seul semestre de langue par semestre.\n${blockLabel(block)} en contient déjà un. Retirez-le pour en placer un autre.`,
+        `Une seule UE de langue par semestre.\n${blockLabel(block)} en contient déjà un. Retirez-le pour en placer un autre.`,
         "error"
       );
       flashBlock(block);
